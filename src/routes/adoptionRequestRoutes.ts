@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   createAdoptionRequest,
+  getMyAdoptionRequests,
   getAllAdoptionRequests,
   updateAdoptionRequestStatus,
   deleteAdoptionRequest,
@@ -16,6 +17,8 @@ import {
 const router = Router();
 
 router.use(protect);
+
+router.get("/mine", getMyAdoptionRequests);
 
 // Validar criação
 router.post(

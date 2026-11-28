@@ -5,6 +5,26 @@ import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
+// Lista as solicitações do usuário autenticado, sem expor pedidos de terceiros.
+export const getMyAdoptionRequests = async (req: Request, res: Response) => {
+  const userId = (req as any).user.id;
+
+  try {
+    const requests = await prisma.adoptionRequest.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      include: {
+        pet: {
+          select: { id: true, name: true, species: true, photoUrl: true, status: true },
+        },
+      },
+    });
+    res.json(requests);
+  } catch (error) {
+    res.status(500).json({ message: "Erro ao buscar suas solicitações", error });
+  }
+};
+
 // Criar solicitação de adoção
 export const createAdoptionRequest = async (req: Request, res: Response) => {
   const { petId } = req.body; // Pega apenas o petId do body
