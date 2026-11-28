@@ -25,6 +25,27 @@ export const getMyAdoptionRequests = async (req: Request, res: Response) => {
   }
 };
 
+// Lista pedidos recebidos nos pets do usuário autenticado.
+export const getReceivedAdoptionRequests = async (req: Request, res: Response) => {
+  const userId = (req as any).user.id;
+
+  try {
+    const requests = await prisma.adoptionRequest.findMany({
+      where: { pet: { ownerId: userId } },
+      orderBy: { createdAt: "desc" },
+      include: {
+        pet: {
+          select: { id: true, name: true, species: true, photoUrl: true, status: true },
+        },
+        user: { select: { id: true, name: true, email: true } },
+      },
+    });
+    res.json(requests);
+  } catch (error) {
+    res.status(500).json({ message: "Erro ao buscar pedidos recebidos", error });
+  }
+};
+
 // Criar solicitação de adoção
 export const createAdoptionRequest = async (req: Request, res: Response) => {
   const { petId } = req.body; // Pega apenas o petId do body
@@ -91,6 +112,10 @@ export const updateAdoptionRequestStatus = async (req: Request, res: Response) =
     const updated = await prisma.adoptionRequest.update({
       where: { id: Number(id) },
       data: { status },
+      include: {
+        pet: { select: { id: true, name: true, species: true, photoUrl: true, status: true } },
+        user: { select: { id: true, name: true, email: true } },
+      },
     });
 
     // Se aprovado, muda status do pet para ADOPTED
