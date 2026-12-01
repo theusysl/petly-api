@@ -3,6 +3,7 @@
 import { z } from "zod";
 
 const STATUS_VALUES = ["AVAILABLE", "ADOPTED", "LOST", "FOUND"] as const;
+const photoUrlsSchema = z.array(z.string().refine((value) => value.startsWith("data:image/") || /^https?:\/\//.test(value), "Imagem inválida")).max(8, "Você pode adicionar no máximo 8 fotos").optional();
 
 export const createPetSchema = z.object({
   body: z.object({
@@ -13,8 +14,12 @@ export const createPetSchema = z.object({
     description: z.string().optional(),
     status: z.enum(STATUS_VALUES),
     photoUrl: z.string().refine((value) => value === "" || value.startsWith("data:image/") || /^https?:\/\//.test(value), "Imagem inválida").optional(),
+    photoUrls: photoUrlsSchema,
     latitude: z.number().optional(),
     longitude: z.number().optional(),
+    state: z.string().max(100).optional(),
+    city: z.string().max(100).optional(),
+    neighborhood: z.string().max(100).optional(),
   }),
 });
 
@@ -29,9 +34,13 @@ export const updatePetSchema = z.object({
     age: z.number().min(0).optional(),
     description: z.string().optional(),
     status: z.enum(STATUS_VALUES).optional(),
-    photoUrl: z.string().url().optional().or(z.literal("")),
+    photoUrl: z.string().refine((value) => value === "" || value.startsWith("data:image/") || /^https?:\/\//.test(value), "Imagem inválida").optional(),
+    photoUrls: photoUrlsSchema,
     latitude: z.number().optional(),
     longitude: z.number().optional(),
+    state: z.string().max(100).optional(),
+    city: z.string().max(100).optional(),
+    neighborhood: z.string().max(100).optional(),
   }).partial(),
 });
 

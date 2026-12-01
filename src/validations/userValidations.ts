@@ -19,6 +19,8 @@ export const registerUserSchema = z.object({
       .min(1, "A senha é obrigatória")
       .min(6, "A senha precisa ter no mínimo 6 caracteres"),
 
+    phone: z.string().min(10, "Informe um telefone válido").regex(/^[0-9()+\s-]+$/, "Informe apenas um telefone válido"),
+
     // O campo 'role' é INTENCIONALMENTE omitido aqui.
     // Não permitimos que o usuário defina seu próprio role no registro.
     // Ele será definido como USER por padrão no banco de dados.

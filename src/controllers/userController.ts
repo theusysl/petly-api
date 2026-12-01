@@ -10,7 +10,7 @@ const prisma = new PrismaClient();
 // Registrar usuário
 export const registerUser = async (req: Request, res: Response) => {
   // O campo 'role' não vem mais do body, garantindo a segurança.
-  const { name, email, password } = req.body;
+  const { name, email, password, phone } = req.body;
 
   try {
     const userExists = await prisma.user.findUnique({ where: { email } });
@@ -23,6 +23,7 @@ export const registerUser = async (req: Request, res: Response) => {
         name,
         email,
         password: hashedPassword,
+        phone,
         // O role será o padrão definido no schema: USER
       },
     });
@@ -32,6 +33,7 @@ export const registerUser = async (req: Request, res: Response) => {
       name: user.name,
       email: user.email,
       role: user.role,
+      phone: user.phone,
       token: generateToken(user.id, user.role),
     });
   } catch (error) {
@@ -55,6 +57,7 @@ export const loginUser = async (req: Request, res: Response) => {
       name: user.name,
       email: user.email,
       role: user.role,
+      phone: user.phone,
       token: generateToken(user.id, user.role),
     });
   } catch (error) {
@@ -95,7 +98,7 @@ export const getUserById = async (req: Request, res: Response) => {
 // Atualizar usuário
 export const updateUser = async (req: Request, res: Response) => {
     const { id } = req.params;
-    const { name, email, role } = req.body;
+    const { name, email, phone, role } = req.body;
     const loggedInUser = (req as any).user;
 
     // Regra de Segurança: Apenas um ADMIN pode alterar o 'role' de um usuário.
@@ -109,7 +112,7 @@ export const updateUser = async (req: Request, res: Response) => {
     }
 
     try {
-        const dataToUpdate: { name?: string; email?: string; role?: any } = { name, email };
+        const dataToUpdate: { name?: string; email?: string; phone?: string; role?: any } = { name, email, phone };
 
         // Apenas adiciona o 'role' ao objeto de atualização se o usuário for um admin
         if (role && loggedInUser.role === 'ADMIN') {

@@ -7,6 +7,7 @@ import {
   getPetById,
   updatePet,
   deletePet,
+  getPetWhatsapp,
 } from "../controllers/petController.js";
 import { protect } from "../middlewares/authMiddleware.js";
 import { validate } from "../middlewares/validationMiddleware.js"; // Seu middleware
@@ -22,6 +23,7 @@ const router = Router();
 router.get("/", getPets);
 // Validamos se o ID é número antes de chamar o controller
 router.get("/:id", validate(petIdSchema), getPetById);
+router.get("/:id/whatsapp", protect, validate(petIdSchema), getPetWhatsapp);
 
 // Rotas protegidas
 router.post(

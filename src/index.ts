@@ -18,6 +18,7 @@ import educationalRoutes from "./routes/educationalRoutes.js";
 import partnerRoutes from "./routes/partnerRoutes.js"
 import uploadRoutes from "./routes/uploadRoutes.js";
 import statsRoutes from "./routes/statsRoutes.js";
+import notificationRoutes from "./routes/notificationRoutes.js";
 
 import cors from "cors";
 
@@ -26,6 +27,7 @@ const __dirname = path.dirname(__filename);
 
 // Configuração do dotenv e inicialização do app
 dotenv.config();
+dotenv.config({ path: ".env.local" });
 const app = express();
 
 const allowedOrigins = (process.env.CORS_ORIGIN ?? "")
@@ -57,6 +59,7 @@ app.use("/api/educational", educationalRoutes);
 app.use("/api/partners", partnerRoutes);
 app.use("/api/upload", uploadRoutes);
 app.use("/api/stats", statsRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 // Rota raiz para verificar se a API está rodando
 app.get("/", (req, res) => {

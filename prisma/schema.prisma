@@ -30,6 +30,8 @@ model User {
   temporaryHome     TemporaryHome?
   educationalContent EducationalContent[]
   partnerProfile PartnerProfile?
+  notificationsReceived Notification[] @relation("NotificationRecipient")
+  notificationsSent     Notification[] @relation("NotificationSender")
 }
 
 // --- MODELS PRINCIPAIS DA APLICAÇÃO ---
@@ -42,8 +44,12 @@ model Pet {
   sex           String?   // Campo adicionado
   description   String?
   photoUrl      String?   // Campo adicionado
+  photoUrls     String[]  @default([])
   latitude      Float?    // Campo adicionado
   longitude     Float?    // Campo adicionado
+  state         String?
+  city          String?
+  neighborhood  String?
   status        PetStatus @default(AVAILABLE)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -53,6 +59,7 @@ model Pet {
   owner         User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
 
   adoptionRequests AdoptionRequest[]
+  notifications    Notification[]
 }
 
 model AdoptionRequest {
@@ -66,6 +73,24 @@ model AdoptionRequest {
   user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   petId     Int
   pet       Pet           @relation(fields: [petId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id          Int      @id @default(autoincrement())
+  type        String
+  message     String
+  senderName  String
+  senderEmail String
+  senderPhone String?
+  readAt      DateTime?
+  createdAt   DateTime @default(now())
+
+  recipientId Int
+  recipient   User     @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  senderId    Int
+  sender      User     @relation("NotificationSender", fields: [senderId], references: [id], onDelete: Cascade)
+  petId       Int
+  pet         Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
 }
 
 model Report {
