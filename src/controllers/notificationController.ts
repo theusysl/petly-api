@@ -15,11 +15,14 @@ export const createContactNotification = async (req: Request, res: Response) => 
     ]);
     if (!sender || !pet) return res.status(404).json({ message: "Usuário ou pet não encontrado" });
     if (pet.ownerId === senderId) return res.status(400).json({ message: "Você não pode entrar em contato consigo mesmo" });
-    if (pet.status !== "LOST" && pet.status !== "FOUND") return res.status(400).json({ message: "Este pet não está recebendo contatos" });
     if (!sender.phone) return res.status(400).json({ message: "Cadastre seu telefone no perfil antes de entrar em contato" });
 
+    const message = pet.status === "AVAILABLE"
+      ? `${sender.name} tem interesse em adotar ${pet.name} e gostaria de entrar em contato.`
+      : `${sender.name} tem informações sobre ${pet.name} e gostaria de entrar em contato.`;
+
     const notification = await prisma.notification.create({
-      data: { type: "PET_CONTACT", message: `${sender.name} tem informações sobre ${pet.name} e gostaria de entrar em contato.`, senderName: sender.name, senderEmail: sender.email, senderPhone: sender.phone, senderId, recipientId: pet.ownerId, petId: pet.id },
+      data: { type: "PET_CONTACT", message, senderName: sender.name, senderEmail: sender.email, senderPhone: sender.phone, senderId, recipientId: pet.ownerId, petId: pet.id },
     });
     res.status(201).json(notification);
   } catch (error) {
