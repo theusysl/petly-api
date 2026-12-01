@@ -38,3 +38,16 @@ export const listMyNotifications = async (req: Request, res: Response) => {
     res.status(500).json({ message: "Não foi possível carregar as notificações", error });
   }
 };
+
+export const listSentNotifications = async (req: Request, res: Response) => {
+  try {
+    const notifications = await prisma.notification.findMany({
+      where: { senderId: (req as any).user.id },
+      orderBy: { createdAt: "desc" },
+      include: { pet: { select: { id: true, name: true, photoUrl: true, status: true } } },
+    });
+    res.json(notifications);
+  } catch (error) {
+    res.status(500).json({ message: "Não foi possível carregar seus contatos", error });
+  }
+};
