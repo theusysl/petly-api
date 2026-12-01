@@ -13,7 +13,8 @@ export const getPetWhatsapp = async (req: Request, res: Response) => {
     if (!pet) return res.status(404).json({ message: "Pet não encontrado" });
     if ((req as any).user.id === pet.ownerId) return res.status(400).json({ message: "Você não pode contatar a si mesmo" });
     if (!pet.owner.phone) return res.status(400).json({ message: "O responsável ainda não cadastrou um telefone" });
-    const phone = pet.owner.phone.replace(/\D/g, "");
+    const digits = pet.owner.phone.replace(/\D/g, "");
+    const phone = digits.startsWith("55") ? digits : `55${digits}`;
     const message = encodeURIComponent(`Olá! Tenho interesse em conversar sobre o ${pet.name} anunciado no Petly.`);
     res.json({ url: `https://wa.me/${phone}?text=${message}` });
   } catch (error) {
